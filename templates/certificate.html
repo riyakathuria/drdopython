@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Certificate</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="App">
+
+    <div class="options-page">
+        <h1>Certificate</h1>
+        <p>Download your course completion certificate.</p>
+
+        <a href="{{ url_for('download_certificate') }}">
+            <button class="download-btn">Download Now</button>
+        </a>
+    </div>
+
+</body>
+</html>

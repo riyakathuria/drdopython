@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DRDO CEP Courses</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="App">
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="nav-title">DRDO | CEP Courses</div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+        </ul>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1>Continuing Education Programme</h1>
+        <p>CEP Courses by DRDO</p>
+    </div>
+
+    <!-- Course List -->
+    <section class="course-list">
+        <h2>Available Courses</h2>
+
+        {% for course in courses %}
+        <div class="course-card">
+            <h3>{{ course.title }}</h3>
+            <p><strong>Director:</strong> {{ course.director }}</p>
+            <p><strong>Deputy:</strong> {{ course.deputy }}</p>
+
+            <!-- Correct Redirect Button -->
+            <a href="{{ url_for('enrollment', courseId=course.id) }}">
+                <button class="enroll-btn">Enroll Now</button>
+            </a>
+
+        </div>
+        {% endfor %}
+
+    </section>
+
+</body>
+</html>

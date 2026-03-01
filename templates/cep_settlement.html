@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CEP Settlement</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="App">
+
+<div class="options-page">
+
+    <div class="enrollment-header">
+        <h2 class="course-title">CEP Settlement Options</h2>
+    </div>
+
+    <div class="options-container">
+
+        <a href="{{ url_for('expenditure_sheet') }}" class="option-item">
+            Expenditure Sheet
+        </a>
+
+        <a href="{{ url_for('upload_participants') }}" class="option-item">
+            List of Participants (ANNEXURE A) (Upload Excel)
+        </a>
+
+        <a href="{{ url_for('upload_faculty') }}" class="option-item">
+            List of Faculty (ANNEXURE B) (Upload Excel)
+        </a>
+
+        <a href="{{ url_for('upload_time_table') }}" class="option-item">
+            Time Table (ANNEXURE C) (Upload PDF)
+        </a>
+
+        <a href="{{ url_for('cep_report') }}" class="option-item">
+            CEP Completion Report
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

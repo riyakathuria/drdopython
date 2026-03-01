@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Honorarium Slip</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="App">
+
+    <div class="options-page">
+        <h1>Honorarium Slip / Transport Receipt</h1>
+        <p>Click the button below to download the Honorarium slip:</p>
+
+        <!-- Correct single download link -->
+        <a href="{{ url_for('static', filename='Honorarium.pdf') }}" download>
+            <button class="download-btn">
+                Download Slip
+            </button>
+        </a>
+    </div>
+
+</body>
+</html>

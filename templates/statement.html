@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CEP Statement Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background-color: #018ec8;
+            font-family: Arial, sans-serif;
+            padding: 30px;
+        }
+
+        .card {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f7fafc;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+
+        textarea {
+            min-height: 70px;
+        }
+
+        .budget-item {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            background: white;
+        }
+
+        button {
+            padding: 15px 40px;
+            background: #4299e1;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3182ce;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>CEP Statement of Case Generator</h1>
+
+<form method="POST">
+
+<!-- COURSE DETAILS -->
+<div class="section">
+    <h3>Course Details</h3>
+
+    <label>Course Title</label>
+    <input type="text" name="courseTitle" required>
+
+    <label>Start Date</label>
+    <input type="text" name="startDate" required>
+
+    <label>End Date</label>
+    <input type="text" name="endDate" required>
+</div>
+
+<!-- BUDGET ITEMS -->
+<div class="section">
+    <h3>Budget Items</h3>
+
+    {% for item in items %}
+    <div class="budget-item">
+        <strong>{{ item }}</strong>
+
+        <label>Amount (Rs.)</label>
+        <input type="number" step="0.01" name="amount_{{ loop.index0 }}" placeholder="0.00">
+
+        <label>Remarks</label>
+        <textarea name="remarks_{{ loop.index0 }}"></textarea>
+    </div>
+    {% endfor %}
+</div>
+
+<div style="text-align:center;">
+    <button type="submit">Generate PDF Statement</button>
+</div>
+
+</form>
+
+</div>
+
+</body>
+</html>

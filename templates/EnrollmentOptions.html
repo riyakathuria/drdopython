@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Enrollment Options</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="App">
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="nav-title">DRDO | CEP Courses</div>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+        </ul>
+    </div>
+
+    <div class="enrollment-page">
+        <div class="enrollment-header">
+            <h1 class="course-title">{{ course.title }}</h1>
+        </div>
+
+        <div class="options-container">
+            <h2>Course Options</h2>
+
+            <div class="options-grid">
+                <a href="{{ url_for('statement') }}" class="option-card">Statement of Course</a>
+                <a href="{{ url_for('feedback') }}" class="option-card">Course Feedback _(APPENDIX A)</a>
+                <a href="{{ url_for('noc') }}" class="option-card">NOC For Photograph</a>
+                <a href="{{ url_for('certificate') }}" class="option-card">Completion Certificate_(APPENDIX E)</a>
+                <a href="{{ url_for('Honorarium') }}" class="option-card">Honorarium Slip/Transport receipt</a>
+                <a href="{{ url_for('cep_settlement') }}" class="option-card">CEP Settlement</a>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

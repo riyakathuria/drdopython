@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NOC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="App">
+
+    <div class="options-page">
+        <h1>No Objection Certificate (NOC)</h1>
+        <p>Please download and submit the NOC.</p>
+
+        <a href="{{ url_for('download_noc') }}">
+            <button class="download-btn">Download Now</button>
+        </a>
+    </div>
+
+</body>
+</html>

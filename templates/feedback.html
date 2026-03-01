@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Feedback</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="App">
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="nav-title">DRDO | CEP Courses</div>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+        </ul>
+    </div>
+
+    <div class="options-page">
+        <h1>Feedback Form</h1>
+        <p>Download your feedback form.</p>
+
+        <!-- FIXED DOWNLOAD LINK -->
+        <a href="{{ url_for('static', filename='feedbackform.pdf') }}" download>
+            <button class="download-btn">Download Now</button>
+        </a>
+    </div>
+
+</body>
+</html>
