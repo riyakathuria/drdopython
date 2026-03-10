@@ -254,3 +254,94 @@ textarea {
     padding: 20px;
   }
 }
+
+/* ===============================
+   DRDO LOGIN PAGE
+================================ */
+
+.login-container {
+  min-height: 100vh;
+  background: linear-gradient(to right, #003366, #0059b3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+}
+
+.login-card {
+  background-color: #ffffff;
+  padding: 40px;
+  width: 380px;
+  border-radius: 10px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.login-logo {
+  font-size: 24px;
+  font-weight: bold;
+  color: #003366;
+  margin-bottom: 10px;
+}
+
+.login-subtitle {
+  color: #555;
+  margin-bottom: 30px;
+  font-size: 14px;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+.login-card input:focus {
+  border-color: #0059b3;
+  outline: none;
+  box-shadow: 0 0 5px rgba(0, 89, 179, 0.4);
+}
+
+.login-btn {
+  width: 100%;
+  padding: 12px;
+  background-color: #003366;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.login-btn:hover {
+  background-color: #0059b3;
+}
+
+.login-links {
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+.login-links a {
+  color: #003366;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.login-links a:hover {
+  text-decoration: underline;
+}
+
+.flash-message {
+  background-color: #10c154;
+  color: #fcfcfc;
+  padding: 10px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  font-size: 13px;
+}

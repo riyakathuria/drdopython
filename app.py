@@ -1,3 +1,6 @@
+from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
 from flask import Flask, render_template, send_from_directory, request
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib import colors
@@ -5,8 +8,21 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import pagesizes
 from reportlab.lib.units import inch
 import os
-
+from datetime import datetime
 app = Flask(__name__)
+
+app.secret_key = "supersecretkey"
+
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///users.db'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+db = SQLAlchemy(app)
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(100), unique=True, nullable=False)
+    email = db.Column(db.String(150), unique=True, nullable=False)
+    password = db.Column(db.String(200), nullable=False)
 
 # -------------------------------------------------
 # CONFIGURATION
@@ -56,8 +72,22 @@ courses = [
 # HOME
 # -------------------------------------------------
 
+# -------------------------------------------------
+# DEFAULT ROUTE (LOGIN FIRST)
+# -------------------------------------------------
+
 @app.route("/")
+def index():
+    return redirect(url_for("login"))
+
+# -------------------------------------------------
+# HOME (PROTECTED)
+# -------------------------------------------------
+
+@app.route("/home")
 def home():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
     return render_template("home.html", courses=courses)
 
 # -------------------------------------------------
@@ -200,17 +230,42 @@ def statement():
 
 @app.route("/upload-faculty", methods=["GET", "POST"])
 def upload_faculty():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
     uploaded_file = None
+    error = None
 
     if request.method == "POST":
         file = request.files.get("facultyFile")
 
-        if file and file.filename.endswith((".xlsx", ".xls")):
-            file_path = os.path.join(FACULTY_FOLDER, file.filename)
-            file.save(file_path)
-            uploaded_file = file.filename
+        if file:
+            if file.filename.endswith((".xlsx", ".xls")):
 
-    return render_template("faculty_upload.html", uploaded_file=uploaded_file)
+                filename = f"{datetime.utcnow().timestamp()}_{file.filename}"
+                file_path = os.path.join(FACULTY_FOLDER, filename)
+                file.save(file_path)
+
+                new_upload = Upload(
+                    filename=filename,
+                    filetype="faculty",
+                    uploaded_by=session["user_id"]
+                )
+
+                db.session.add(new_upload)
+                db.session.commit()
+
+                uploaded_file = filename
+
+            else:
+                error = "Only Excel files (.xlsx, .xls) allowed."
+
+    return render_template(
+        "faculty_upload.html",
+        uploaded_file=uploaded_file,
+        error=error
+    )
 
 # -------------------------------------------------
 # PARTICIPANTS UPLOAD
@@ -218,20 +273,41 @@ def upload_faculty():
 
 @app.route("/upload-participants", methods=["GET", "POST"])
 def upload_participants():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
     uploaded_file = None
 
     if request.method == "POST":
         file = request.files.get("participantFile")
 
         if file and file.filename.endswith((".xlsx", ".xls")):
-            file_path = os.path.join(PARTICIPANT_FOLDER, file.filename)
+
+            filename = file.filename
+            file_path = os.path.join(PARTICIPANT_FOLDER, filename)
             file.save(file_path)
-            uploaded_file = file.filename
+
+            # Save to database
+            new_upload = Upload(
+                filename=filename,
+                filetype="participants",
+                uploaded_by=session["user_id"]
+            )
+
+            db.session.add(new_upload)
+            db.session.commit()
+
+            uploaded_file = filename
 
     return render_template("participants_upload.html", uploaded_file=uploaded_file)
 
 @app.route("/upload-time-table", methods=["GET", "POST"])
 def upload_time_table():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
     uploaded_file = None
     error = None
 
@@ -240,15 +316,30 @@ def upload_time_table():
 
         if file:
             if file.filename.endswith(".pdf"):
-                file_path = os.path.join(TIMETABLE_FOLDER, file.filename)
+
+                filename = f"{datetime.utcnow().timestamp()}_{file.filename}"
+                file_path = os.path.join(TIMETABLE_FOLDER, filename)
                 file.save(file_path)
-                uploaded_file = file.filename
+
+                new_upload = Upload(
+                    filename=filename,
+                    filetype="timetable",
+                    uploaded_by=session["user_id"]
+                )
+
+                db.session.add(new_upload)
+                db.session.commit()
+
+                uploaded_file = filename
+
             else:
                 error = "Only PDF files are allowed."
 
-    return render_template("timetable_upload.html",
-                           uploaded_file=uploaded_file,
-                           error=error)
+    return render_template(
+        "timetable_upload.html",
+        uploaded_file=uploaded_file,
+        error=error
+    )
 # -------------------------------------------------
 # HONORARIUM
 # -------------------------------------------------
@@ -459,5 +550,72 @@ def download_noc():
 @app.route("/download-honorarium")
 def download_honorarium():
     return send_from_directory("static", "Honorarium.pdf", as_attachment=True)
+
+@app.route("/signup", methods=["GET", "POST"])
+def signup():
+    if request.method == "POST":
+        username = request.form.get("username")
+        email = request.form.get("email")
+        password = generate_password_hash(request.form.get("password"))
+
+        if User.query.filter_by(email=email).first():
+            flash("Email already registered!")
+            return redirect(url_for("signup"))
+
+        new_user = User(username=username, email=email, password=password)
+        db.session.add(new_user)
+        db.session.commit()
+
+        flash("Account created successfully! Please login.")
+        return redirect(url_for("login"))
+
+    return render_template("signup.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email")
+        password = request.form.get("password")
+
+        user = User.query.filter_by(email=email).first()
+
+        if user and check_password_hash(user.password, password):
+            session["user_id"] = user.id
+            session["username"] = user.username
+            return redirect(url_for("home"))
+        else:
+            flash("Invalid email or password")
+
+    return render_template("login.html")
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if request.method == "POST":
+        email = request.form.get("email")
+        new_password = generate_password_hash(request.form.get("new_password"))
+
+        user = User.query.filter_by(email=email).first()
+
+        if user:
+            user.password = new_password
+            db.session.commit()
+            flash("Password reset successful. Please login.")
+            return redirect(url_for("login"))
+        else:
+            flash("Email not found.")
+
+    return render_template("forgot_password.html")
+
+class Upload(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    filename = db.Column(db.String(200), nullable=False)
+    filetype = db.Column(db.String(50), nullable=False)  # faculty / participants / timetable
+    uploaded_by = db.Column(db.Integer, db.ForeignKey('user.id'))
+    upload_date = db.Column(db.DateTime, server_default=db.func.now())
 if __name__ == "__main__":
     app.run(debug=True)
